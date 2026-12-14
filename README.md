@@ -1,8 +1,20 @@
 # Task Calendar
 
-Chrome で [index.html](index.html) を直接開くと、今日の現在時刻付近が表示されます。サーバーの起動やビルドは不要です。
+1日の時間軸をドラッグして予定を組める、Tauri 製の Windows アプリです。予定をつかんで移動したり、上下の端をドラッグして時間を調整したりできます。
 
-予定は Chrome の `localStorage` に日付ごとに保存します。同じプロファイルで同じ場所のファイルを開いてください。ファイルを移動したり、別の URL から開いたりすると、保存済みの予定が表示されないことがあります。
+**[Windows x64 版をダウンロード](https://github.com/paruma/calendar202611/releases/latest/download/task-calendar-windows-x64.zip)**　｜　[ブラウザで試す](https://paruma.github.io/calendar202611/)
+
+## Windows 版
+
+ZIP を展開し、`task-calendar.exe` を実行してください。WebView2 ランタイムが必要です。[リリース一覧](https://github.com/paruma/calendar202611/releases) から SHA-256 チェックサムも取得できます。
+
+予定と設定はアプリ専用の localStorage に保存します。Chrome との同期や自動移行はありません。右クリックから **常に最前面に表示** を切り替えると、次回起動時にも設定を復元します。再度起動すると既存のウィンドウを表示します。閉じると終了します。
+
+## Web 版
+
+[ブラウザで開く](https://paruma.github.io/calendar202611/)と、今日の現在時刻付近が表示されます。空いている時間帯をドラッグし、タイトルを入力して Enter を押してみてください。
+
+予定はブラウザの `localStorage` に保存します。[index.html](index.html) をローカルで直接開くこともできます。公開ページ、ローカルファイル、Windows 版の保存先はそれぞれ独立しています。
 
 ## 表示と時間の単位を変更する
 
@@ -47,17 +59,15 @@ pnpm test
 
 設計判断と Tauri 版の要件は [.ael/system.k](.ael/system.k) にあります。`pnpm exec ael --no-daemon inspect index.html` で関連仕様を参照できます。AEL は HTML とテストファイルへの参照を検査します。ブラウザでの動作は `pnpm test` で確認します。
 
-## Windows 版
-
-[GitHub Actions](https://github.com/paruma/calendar202611/actions/workflows/windows.yml) の成功したビルドから `task-calendar-windows-x64` をダウンロードします。ZIP を展開し、`task-calendar.exe` を実行してください。WebView2 ランタイムが必要です。
-
-予定と設定はアプリ専用の localStorage に保存します。Chrome との同期や自動移行はありません。右クリックから **常に最前面に表示** を切り替えると、次回起動時にも設定を復元します。再度起動すると既存のウィンドウを表示します。閉じると終了します。
-
 Windows の Rust MSVC 環境で次のコマンドを実行すると、`windows-app` に実行ファイルを生成します。配布用の最適化を有効にするには `-Release` を追加します。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows.ps1 -Test -Run
 ```
+
+## 配布
+
+[Windows build](https://github.com/paruma/calendar202611/actions/workflows/windows.yml) は main への push とプルリクエストで Windows x64 版をビルドします。配布時は package.json、Cargo.toml、tauri.conf.json のバージョンを揃え、同じ番号のタグ（例 `0.1.0`）を push します。テストとビルドが成功すると、GitHub Releases に ZIP と SHA256SUMS.txt が公開されます。
 
 ## 名前付きパイプでの操作
 
