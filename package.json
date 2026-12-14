@@ -1,0 +1,20 @@
+{
+  "name": "day-calendar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.22.0",
+  "scripts": {
+    "check": "eslint index.html tests/*.mjs eslint.config.mjs --max-warnings 0",
+    "check:ael": "ael --no-daemon check --strict",
+    "test": "node --test tests/*.mjs"
+  },
+  "devDependencies": {
+    "@0xff-ai/ael": "0.2.0",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
+    "eslint-plugin-html": "8.2.1",
+    "globals": "17.14.0",
+    "playwright": "1.63.0"
+  }
+}

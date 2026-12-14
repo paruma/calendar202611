@@ -1,0 +1,11 @@
+{
+  "entities": {
+    "invariant.day_range": {
+      "verifier_files": {
+        "tests/calendar.mjs": {
+          "content_hash": "208d03c76b6d43ceed72eb874fd4fcb5016c067700a41579c981b4d074d68466"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+minimumReleaseAgeExclude:
+  - '@0xff-ai/ael@0.2.0'
+  - '@0xff-ai/ael-linux-x64-gnu@0.2.0'
+  - '@0xff-ai/ael-linux-arm64-gnu@0.2.0'
+  - '@0xff-ai/ael-darwin-x64@0.2.0'
+  - '@0xff-ai/ael-darwin-arm64@0.2.0'
