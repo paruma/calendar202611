@@ -21,6 +21,41 @@ ael.Invariant("day_range") {
     scope = [ref.component("calendar")]
 }
 
+ael.Decision("personal_calendar") {
+    title = "個人のタスクを予定として登録するカレンダーを自作する"
+    statement = "個人の予定は Task Calendar 内に保存し、Google カレンダーには登録しない。画面には一日の予定を組むために必要な操作だけを置く。"
+    rationale = "個人のタスクをほかの人に共有せずに予定として扱いたい。作業中に画面の端に置く小さなウィンドウでは、用途に関係のない表示や操作が少ないほうが使いやすい。"
+    governs = [ref.component("calendar")]
+}
+
+ael.Decision("daily_focus") {
+    title = "一度に表示するのは一日分に絞る"
+    statement = "長期的な予定は Google カレンダーで管理する。Task Calendar では一日の全体像を確認しながら、作業の進み具合に合わせて予定を組み替える。"
+    rationale = "今日やることに集中したい。一日分に絞ると、小さなウィンドウにも予定を収めやすい。"
+    governs = [ref.component("calendar")]
+}
+
+ael.Decision("task_tree") {
+    title = "Task Tree と Task Calendar を独立させる"
+    statement = "Task Tree にタスクを蓄積し、何をやるかを木構造で管理する。Task Calendar では、それをいつやるかを管理する。現時点では両アプリを直接連携させない。"
+    rationale = "直接連携すると実装が複雑になる。必要なときは AI に両方のアプリを操作してもらえる。この判断はこの二つのアプリに限る。"
+    governs = [ref.component("calendar"), ref.component("desktop")]
+}
+
+ael.Decision("scope") {
+    title = "使いながら必要な機能を見極める"
+    statement = "まずは時間の決まった予定を扱う。完了管理や実績の記録は、実際に使って必要になった段階で追加を検討する。"
+    rationale = "最初の実装をシンプルに保ち、日々の作業で必要かどうかを確かめたい。"
+    governs = [ref.component("calendar")]
+}
+
+ael.Decision("overlap") {
+    title = "同じ時間帯に複数の予定を登録できるようにする"
+    statement = "予定の重複を許し、重なる予定は横に並べる。"
+    rationale = "使い慣れた Google カレンダーと同じ感覚で操作したい。AI を使った作業など、並行して進められるタスクもある。"
+    governs = [ref.component("calendar")]
+}
+
 ael.Decision("popup") {
     title = "予定の登録と編集をポップアップに統一する"
     statement = "タイトル、開始、終了をポップアップで確認して保存する。"
@@ -31,7 +66,7 @@ ael.Decision("popup") {
 ael.Decision("settings") {
     title = "右クリックで表示と操作の単位を変更する"
     statement = "1時間の高さとマウス操作の時間単位（1・5・10・15分）を localStorage に保存する。手入力は常に1分単位とする。設定を変更しても既存の予定の時刻は変えない。移動・伸縮時はドラッグによる時刻の変化量を、設定した時間単位に丸める。"
-    rationale = "細かい単位で作成した予定を、後から粗い単位に変更しても読み込めるようにする。"
+    rationale = "1時間の表示を高くすると短いタスクを扱いやすく、直近の1〜2時間に集中できる。一日の全体を見渡したいときは高さを抑えられる。操作の単位を粗くしても、細かい単位で登録した予定はそのまま扱いたい。"
     governs = [ref.component("calendar")]
 }
 
@@ -50,10 +85,17 @@ ael.Decision("history") {
 }
 
 ael.Decision("desktop_plan") {
-    title = "Tauri版の操作"
-    statement = "Web版はブラウザだけで動かす。Tauri版では右クリックメニューによる最前面表示の切り替えと、AIが予定を操作するための名前付きパイプを提供する。"
-    rationale = "TaskTreeと同じ操作感でウィンドウを扱い、AIからも操作できるようにする。OSに依存する処理はデスクトップ版で扱う。"
-    governs = [ref.component("calendar")]
+    title = "普段は Tauri 版を使い、Web 版で手軽に試せるようにする"
+    statement = "Windows では独立したウィンドウで起動し、右クリックで最前面表示を切り替えられるようにする。同じ画面を GitHub Pages に公開し、ダウンロードせずに操作を試せるようにする。"
+    rationale = "ブラウザのタブに埋もれず、アドレスバーやブックマークバーに場所を取られずに、画面の端で予定を確認したい。最前面表示や AI からの操作も使いたい。"
+    governs = [ref.component("calendar"), ref.component("desktop")]
+}
+
+ael.Decision("ai_access") {
+    title = "AI から予定を操作できるようにする"
+    statement = "起動中の Windows 版は名前付きパイプで操作を受け付ける。別の日の予定を変更しても表示日は維持する。手動操作と同じ日別の履歴を使い、一括変更は一度で取り消せるようにする。"
+    rationale = "具体的な使い方はまだ決めていない。必要になったときに AI に操作を頼めるようにしておきたい。"
+    governs = [ref.component("desktop")]
 }
 
 impl.Bind(ref.component("calendar")) {
