@@ -3,7 +3,7 @@
     "invariant.day_range": {
       "verifier_files": {
         "tests/calendar.mjs": {
-          "content_hash": "208d03c76b6d43ceed72eb874fd4fcb5016c067700a41579c981b4d074d68466"
+          "content_hash": "295c0c4aaff89c6b09055aea7d22e7dc3250a0de777e80e67b8809652a55d39c"
         }
       }
     },

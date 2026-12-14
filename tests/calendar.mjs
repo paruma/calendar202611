@@ -91,13 +91,13 @@ test('移動・両端の伸縮は15分刻みで、Escで新規作成を中止で
   assert.ok(Math.abs(result.height - hour * 1.5) < 6);
 });
 
-test('最終枠は24時に収まり、日付をまたぐ入力や端数は保存しない', async t => {
+test('最終枠は24時に収まり、日付をまたぐ入力や不正な時刻は保存しない', async t => {
   const { page, grid, x, hour, events, save } = await openCalendar(t);
   await grid.evaluate(el => el.parentElement.scrollTop = el.parentElement.scrollHeight);
   const bottom = (await grid.boundingBox()).y + 24 * hour;
   await page.mouse.click(x, bottom - hour / 4);
   await page.locator('#title-input').fill('読書');
-  for (const value of ['00:15', '24:15', '23:59']) {
+  for (const value of ['00:15', '24:15', '23:60']) {
     await page.locator('#end-input').fill(value);
     await page.locator('#save').click();
     assert.equal(await events.count(), 0);
@@ -259,4 +259,22 @@ test('ドラッグ中は端に静止しても上下にスクロールし、確�
   await page.mouse.up();
   await stopped();
   assert.doesNotMatch(await events.innerText(), /12:00/);
+});
+
+test('手入力は1分単位で、移動と伸縮は元の時刻から15分刻み', async t => {
+  const {page, x, y, hour, events, drag, save} = await openCalendar(t);
+  await page.mouse.click(x, y(10));
+  await page.locator('#start-input').fill('10:07');
+  await page.locator('#end-input').fill('10:43');
+  await save('打合せ');
+  await events.click();
+  await page.locator('#end-input').fill('10:44');
+  await save('打合せ');
+  await drag(x, y(10.5), y(10.76));
+  assert.match(await events.innerText(), /10:22 – 10:59/);
+  const box = await events.boundingBox();
+  const edge = box.y + box.height - 2;
+  await drag(x, edge, edge + hour / 4);
+  await page.reload();
+  assert.match(await events.innerText(), /10:22 – 11:14/);
 });
