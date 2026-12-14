@@ -1,4 +1,4 @@
-# 日表示カレンダー
+# Task Calendar
 
 Chrome で [index.html](index.html) を直接開くと、今日の現在時刻付近が表示されます。サーバーの起動やビルドは不要です。
 
@@ -45,6 +45,40 @@ pnpm run check:ael
 pnpm test
 ```
 
-設計判断と将来の Tauri 版の要件は [.ael/system.k](.ael/system.k) にあります。`pnpm exec ael --no-daemon inspect index.html` で関連仕様を参照できます。AEL は HTML とテストファイルへの参照を検査します。ブラウザでの動作は `pnpm test` で確認します。
+設計判断と Tauri 版の要件は [.ael/system.k](.ael/system.k) にあります。`pnpm exec ael --no-daemon inspect index.html` で関連仕様を参照できます。AEL は HTML とテストファイルへの参照を検査します。ブラウザでの動作は `pnpm test` で確認します。
 
-Windows 版を提供する際は、ビルド後にアプリを起動し、操作できる状態で引き渡します。
+## Windows 版
+
+[GitHub Actions](https://github.com/paruma/calendar202611/actions/workflows/windows.yml) の成功したビルドから `task-calendar-windows-x64` をダウンロードします。ZIP を展開し、`task-calendar.exe` を実行してください。WebView2 ランタイムが必要です。
+
+予定と設定はアプリ専用の localStorage に保存します。Chrome との同期や自動移行はありません。右クリックから **常に最前面に表示** を切り替えると、次回起動時にも設定を復元します。再度起動すると既存のウィンドウを表示します。閉じると終了します。
+
+Windows の Rust MSVC 環境で次のコマンドを実行すると、`windows-app` に実行ファイルを生成します。配布用の最適化を有効にするには `-Release` を追加します。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows.ps1 -Test -Run
+```
+
+## 名前付きパイプでの操作
+
+起動中のみ、同じ Windows ユーザーから `\\.\pipe\paruma.calendar202611.<Windows ユーザー SID>` に接続できます。1接続で UTF-8 の JSON を1行ずつ送受信します。要求は改行を含めて64 KiB 以内です。応答の `ok` が真なら `result`、偽なら `error` を確認します。応答が失われた場合は再送の前に `get` で保存結果を確認してください。
+
+```json
+{"op":"batch","date":"2027-01-15","changes":[{"op":"add","title":"資料を読む","start":540,"end":600},{"op":"add","title":"打ち合わせ","start":600,"end":630}]}
+```
+
+時刻は当日0時からの分数です。日付を省略すると表示中の日が対象になります。表示日は `show` で変更します。
+
+| op | 項目と動作 |
+| --- | --- |
+| get | 予定一覧、表示日、設定を取得 |
+| add | title、start、end で登録 |
+| update | id と patch でタイトルや時間を更新 |
+| remove | id を指定して削除 |
+| batch | 同じ日の add、update、remove を changes 配列で指定。まとめて保存、取り消し |
+| undo / redo | 指定日の手動操作と共通の履歴を操作 |
+| show | date で表示日を指定 |
+| settings | height（px）、interval（分）を変更 |
+| window | action に pin、unpin、focus、minimize、maximize、restore、status を指定 |
+
+接続例は [tests/windows-pipe.ps1](tests/windows-pipe.ps1) にあります。このテストは起動中のアプリに2099年12月28日の予定を一時登録し、検証後に削除します。

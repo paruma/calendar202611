@@ -50,8 +50,8 @@ ael.Decision("history") {
 }
 
 ael.Decision("desktop_plan") {
-    title = "将来のTauri版で追加する操作"
-    statement = "Web版はブラウザだけで動かす。Tauri版では右クリックメニューによる最前面表示の切り替えと、AIが予定を操作するための名前付きパイプを追加する。"
+    title = "Tauri版の操作"
+    statement = "Web版はブラウザだけで動かす。Tauri版では右クリックメニューによる最前面表示の切り替えと、AIが予定を操作するための名前付きパイプを提供する。"
     rationale = "TaskTreeと同じ操作感でウィンドウを扱い、AIからも操作できるようにする。OSに依存する処理はデスクトップ版で扱う。"
     governs = [ref.component("calendar")]
 }
@@ -62,4 +62,35 @@ impl.Bind(ref.component("calendar")) {
 
 impl.Bind(ref.invariant("day_range")) {
     verified_by = [impl.file("tests/calendar.mjs")]
+}
+
+ael.Component("desktop") {
+    title = "Windows版"
+    statement = "単一起動で標準のタイトルバーを使い、常に最前面の設定だけを復元する。起動中に同じユーザーから届く名前付きパイプ要求を画面に渡す。"
+    uses = [ael.Use(ref.component("calendar")) { purpose = "同じ保存処理と日別履歴で手動操作と一括操作を扱う。" }]
+    preserves = [ref.invariant("pipe_requests")]
+}
+
+ael.Invariant("pipe_requests") {
+    title = "要求形式の制限"
+    statement = "定義した操作とフィールドのみを受け付ける。"
+    scope = [ref.component("desktop")]
+}
+
+impl.Bind(ref.component("desktop")) {
+    owns = [impl.glob("src-tauri/src/*.rs")]
+    code = [impl.symbol("Operation", file="src-tauri/src/bridge.rs")]
+}
+
+impl.Bind(ref.invariant("pipe_requests")) {
+    verified_by = [impl.symbol("accepts_only_known_operations_and_fields", file="src-tauri/src/bridge.rs")]
+}
+
+ael.Component("build") {
+    title = "Windows版の配布"
+    statement = "Web版を同梱してビルドし、実行ファイルとライセンス資料をまとめる。"
+}
+
+impl.Bind(ref.component("build")) {
+    owns = [impl.glob("scripts/*.mjs"), impl.glob("src-tauri/build.rs")]
 }

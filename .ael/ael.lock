@@ -6,6 +6,23 @@
           "content_hash": "208d03c76b6d43ceed72eb874fd4fcb5016c067700a41579c981b4d074d68466"
         }
       }
+    },
+    "invariant.pipe_requests": {
+      "verifier_symbols": {
+        "src-tauri::src::bridge::tests::accepts_only_known_operations_and_fields": {
+          "file": "src-tauri/src/bridge.rs",
+          "signature_hash": "98dbb8a891791caceeee56fd40286308bb654a060faed634dc9c327a04db2ba8",
+          "body_hash": "fe014af0c88339eacb8c67fe0d3da3f6b75762a617254ab8d50d91aa73efe4eb"
+        }
+      }
+    },
+    "component.desktop": {
+      "signatures": {
+        "src-tauri::src::bridge::Operation": {
+          "file": "src-tauri/src/bridge.rs",
+          "signature_hash": "9bd213aeb709db0877cf95afc7c55253b8a946c4feb72e347804d5157870aff5"
+        }
+      }
     }
   }
 }

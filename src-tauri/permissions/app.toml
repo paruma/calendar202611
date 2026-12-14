@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "task-calendar-window"
+description = "メイン画面からウィンドウ操作と予定専用パイプ応答だけを許可する"
+commands.allow = ["window_action", "connect_pipe", "complete_pipe_request"]
