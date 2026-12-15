@@ -1,0 +1,56 @@
+name: Calendar and AEL Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26.15.0'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:ael
+      - name: Build static Workbench and calendar
+        run: |
+          src="$RUNNER_TEMP/ael"
+          git init -q "$src"
+          git -C "$src" fetch --depth=1 https://github.com/0xff-ai/ael.git 35b44825e80e4780a3f8f4cdb07541c476c47593
+          git -C "$src" checkout --detach FETCH_HEAD
+          cp pnpm-workspace.yaml "$src/ui/"
+          AEL_BIN="$PWD/node_modules/.bin/ael" node "$src/ui/scripts/export-static-demo.mjs" --workspace "self=$PWD"
+          (
+            cd "$src/ui"
+            pnpm install --ignore-scripts --frozen-lockfile
+            VITE_BASE_PATH=/calendar202611/ael/ pnpm run build:pages
+          )
+          node scripts/pages.mjs "$src" "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment

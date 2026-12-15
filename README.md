@@ -2,7 +2,7 @@
 
 1日の時間軸をドラッグして予定を組める、Tauri 製の Windows アプリです。予定をつかんで移動したり、上下の端をドラッグして時間を調整したりできます。
 
-**[Windows x64 版をダウンロード](https://github.com/paruma/calendar202611/releases/latest/download/task-calendar-windows-x64.zip)**　｜　[ブラウザで試す](https://paruma.github.io/calendar202611/)
+**[Windows x64 版をダウンロード](https://github.com/paruma/calendar202611/releases/latest/download/task-calendar-windows-x64.zip)**　｜　[ブラウザで試す](https://paruma.github.io/calendar202611/)　｜　[設計図と設計判断を読む](https://paruma.github.io/calendar202611/ael/)
 
 ## Windows 版
 
