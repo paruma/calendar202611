@@ -59,7 +59,7 @@ ael.Decision("overlap") {
 ael.Decision("popup") {
     title = "予定の登録と編集をポップアップに統一する"
     statement = "タイトル、開始、終了をポップアップで確認して保存する。"
-    rationale = "枠内入力との比較後、利用者が時刻も調整できる方式Bを選んだ。"
+    rationale = "ポップアップなら、ドラッグで選んだ開始・終了時刻を保存前に調整できる。"
     governs = [ref.component("calendar")]
 }
 
